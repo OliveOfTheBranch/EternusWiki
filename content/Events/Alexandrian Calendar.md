@@ -28,6 +28,7 @@ The months of the year, in order, are:
 - Pölbris
 
 With Saros and Alexaros having replaced Tybris and Yuphris respectively from the Yuphrali Calendar. The month Barbris ([[Draconic]]/Old Yuphrali: "Foreign Month") was also changed to Vëlos, representing the gain in knowledge of the previously unknown twelfth god, [[The Wanderer]], despite it being dead by the time the calendar was phased in.
+In Yuphrali dialects, Urbris is sometimes called Asgoris, due to Yuphral's original language being draconic, and Asgorath being the draconic name for [[Urvox]].
 #### Days
 The days of the week, in order, are:
 - Elysera

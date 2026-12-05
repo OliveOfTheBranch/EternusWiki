@@ -62,3 +62,36 @@ Lathander and Polark hated each other due to Polark's use of cardinal to create 
 Baator "Where The Rivers Meet" was the point between Celestia and the Abyss where the angels and demons fought. Their blood soaked the land, filling it with energy of divine creation. The Sanguine Lord looked over Baator, and kept the gate between the planes open such that the Blood War could continue.
 During the Agon, Asmodeus sought to close the gate to stop the Blood War, and killed the Sanguine Lord to do so.
 When the gate was closed by Asmodeus, the planar connections ("rivers") no longer flowed uninterrupted through the plane, and thus it became stagnant and unholy.
+
+
+
+HONEYMOON:
+
+Rymrdann
+- Dinner with the Erymrs
+
+Oldegate
+- Various fey performances, lots of ambassadors from Shrike
+
+Knellfold
+- See the people who had the pipes
+
+Cassowary
+- Tears of Eurymede
+- Visiting Dalys's estate, trying expensive Meleager wines
+
+Regulus
+- Dinner with Leon and Austra
+
+Archela
+- Tour of the city led by Charity accompanied by many guards
+
+Serpent's Folly
+- Using the winch
+- We all laugh at Eitr
+
+Port Kal'Vess
+- Phorcys and Alyssa
+
+Drachma
+- 

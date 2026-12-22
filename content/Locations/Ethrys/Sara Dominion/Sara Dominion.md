@@ -2,7 +2,7 @@
 publish: true
 cssclasses: ""
 ---
-
+![[NEWSARANFLAG.png|180]]
 ###### Country
 The Sara Dominion is a country on the east coast of [[Ethrys]]. The country encompasses the area of what was once known as the Hunting Grounds, before its namesake [[Clio Sara]] slayed [[Typhon]] and united the tribes to form the state. The twelve [[Hunters of Sara]] each started a bloodline that became one of the modern [[Saran Houses]]. The country is a monarchy, with the ruling house being the line of Clio Sara herself, [[House Sara]]. The current king is [[Theodore Sara]]. 
 

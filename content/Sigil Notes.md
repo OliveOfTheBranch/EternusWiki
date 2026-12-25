@@ -1,3 +1,7 @@
+---
+aliases:
+draft: "true"
+---
 "Do you want to know what Orion didn't keep in the Bible? How, when Clio asked me to kill a god, I told her NO. I never wanted any part of this." - Aureon
 Talking about how what Mentis' see is unavoidable; it will always come to pass.
 Talking about starting the Mentis line, starting a fire (Sara reference).

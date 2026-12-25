@@ -1,8 +1,11 @@
 ---
-{"publish":true,"aliases":"Vivi Xenevieve Mentis","cssclasses":""}
+publish: true
+aliases:
+  - Vivi
+  - Xenevieve Mentis
+cssclasses: ""
 ---
-![[VIVIQUEEN.jpg|300]]
-*Art taken and slightly modified from Pinterest, and as such is not accurate to canon.*
+![[CARDINALQUEEN.png|300]]
 ###### (she/her) - Played by Zae
 Queen Xenevieve Mentis-Sara (née [[House Mentis\|Mentis]]) is the current ruling queen consort of the [[Sara Dominion]]. She is a high elf, and is also known as Vivi, or the "[[Cardinal]] Queen".
 

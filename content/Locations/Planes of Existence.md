@@ -10,7 +10,7 @@ The "prime material" plane of Eternus is known as Primordia, though the name "Et
 #### Inner Planes
 The Inner Planes exist closer to Eternus Primordia, usually due to factors relating to it. The known Inner Planes are:
 - Silvia ([[Feywild]])
-- Oblivia ([[Shadowfell]])
+- Stygia ([[Shadowfell]])
 - The [[Elemental Planes]] (predominantly the [[Plane of Air]], [[Plane of Water]], [[Plane of Earth]], and the [[Plane of Fire]])
 
 The Elemental Planes are thought to be a gathering of strong [[Primordeus]] energy surrounding Eternus Primordia, due to it being the at centre of creation. However, as the divine light of [[Celestia]] shines upon Eternus Primordia, its reflection forms the [[Feywild]], while its shadow forms the [[Shadowfell]], hence them being Inner Planes.
@@ -24,6 +24,7 @@ The Outer Planes are usually the creations of gods, being their domains represen
 - [[Acheron]]
 - [[Carceri]] (and [[Sigil]] orbiting it)
 - The [[Abyss]]
+- [[Oblivia]]
 
 Travelling to and between these planes can be exceedingly difficult, usually requiring significant magical prowess or a powerful natural phenomenon (see [[Sugadinti]] as a gateway to Pandemonium).
 #### Transcendental Planes

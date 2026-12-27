@@ -5,7 +5,7 @@ publish: true
 > This article is about the country in west Ethrys. For the god, see [[Yuphra]].
 
 ###### Country
-Yupral is the largest country in [[Locations/Ethrys/index]], encompassing the whole western side of the continent, from the cold, northern [[Dreaming Wood]], all the way to the southern rainforests of [[Felor]]. 
+Yupral is the largest country in [[Ethrys]], encompassing the whole western side of the continent, from the cold, northern [[Dreaming Wood]], all the way to the southern rainforests of [[Felor]]. 
 
 Yuphral was named after the god, [[Yuphra]], who wove together the souls of mortals. It is home to the oldest human settlements, including the city of [[Crux]], as central Yuphral was the place where mortals were created. The early Yuphrali people spoke [[Draconic]], and worshipped Yuphra, as well as the other members of [[The Twelve Who Came Before]]. 
 

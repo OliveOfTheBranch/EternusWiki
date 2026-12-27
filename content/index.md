@@ -31,7 +31,7 @@ views:
 ```
 
 Learn about the places in [[Eternus]], including the continents of the Material Plane in which many stories are set.
-- [[Locations/Ethrys/index]]
+- [[Ethrys]]
 - [[Alfheim]]
 - [[Planes of Existence]]
 ###### The People.

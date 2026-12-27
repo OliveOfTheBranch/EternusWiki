@@ -4,7 +4,7 @@
 ![[brittaplaceholder.png|300]]
 *Art taken from Pinterest, and as such is not accurate to canon.*
 ###### (she/her) - NPC
-Britta of Shrike was the [[Archfey]] of [[Shrike]] around the time of [[Agon#The First Agon\|The First Agon]]. She is also known as Brittany Mentis. She is well known for creating the first fey gateway in [[Locations/Ethrys/index]], located in [[Oldegate]], a city that she founded between the western mountains. 
+Britta of Shrike was the [[Archfey]] of [[Shrike]] around the time of [[Agon#The First Agon\|The First Agon]]. She is also known as Brittany Mentis. She is well known for creating the first fey gateway in [[Ethrys]], located in [[Oldegate]], a city that she founded between the western mountains. 
 
 In Shrike, she conspired with [[Vashti of Shrike]] and [[Thaegan of Shrike]] to create the Oldegate. Despite their joint goal, the three were fierce rivals, and often sought out ways to better each other.
 

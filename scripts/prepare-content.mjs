@@ -6,14 +6,19 @@ const CONTENT_DIR = "content";
 const converted = [];
 
 function toPosix(p) {
-  return p.split(path.sep).join("/");
+  return p.split(path.sep).join("/").normalize("NFC");
+}
+
+function normKey(str) {
+  return str.trim().normalize("NFC").toLowerCase();
 }
 
 function formatTitle(folderName) {
   return folderName
+    .normalize("NFC")
     .replace(/[-_]+/g, " ")
     .trim()
-    .replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
+    .replace(/(^|\s)(\p{L})/gu, (_, sep, ch) => `${sep}${ch.toUpperCase()}`);
 }
 
 function yamlValue(value) {
@@ -31,7 +36,7 @@ function yamlValue(value) {
   ) {
     return String(value);
   }
-  return JSON.stringify(String(value));
+  return JSON.stringify(String(value).normalize("NFC"));
 }
 
 function normalizeFrontmatter(fm) {
@@ -54,7 +59,10 @@ function normalizeFrontmatter(fm) {
 function readTitle(fm, fallback) {
   const match = fm.match(/^title:\s*(.*)$/im);
   if (!match) return { found: false, value: fallback };
-  const cleaned = match[1].trim().replace(/^["']|["']$/g, "");
+  const cleaned = match[1]
+    .trim()
+    .replace(/^["']|["']$/g, "")
+    .normalize("NFC");
   return { found: true, value: cleaned || fallback };
 }
 
@@ -105,7 +113,7 @@ function convertFolderNotes(dir) {
       fs.unlinkSync(folderNote);
 
       converted.push({
-        folderName: entry.name,
+        folderName: entry.name.normalize("NFC"),
         relFolder,
         displayTitle,
       });
@@ -121,9 +129,9 @@ function rewriteWikilinks(dir) {
   const byTarget = new Map();
   for (const item of converted) {
     const keys = [
-      item.folderName.toLowerCase(),
-      item.displayTitle.toLowerCase(),
-      `${item.relFolder}/${item.folderName}`.toLowerCase(),
+      normKey(item.folderName),
+      normKey(item.displayTitle),
+      normKey(`${item.relFolder}/${item.folderName}`),
     ];
     for (const key of keys) {
       byTarget.set(key, item);
@@ -143,10 +151,10 @@ function rewriteWikilinks(dir) {
       /(!?)\[\[([^\]|#]+)(#[^\]|]+)?(\|[^\]]+)?\]\]/g,
       (match, embed, target, heading = "", alias = "") => {
         if (embed) return match;
-        const matchItem = byTarget.get(target.trim().toLowerCase());
+        const matchItem = byTarget.get(normKey(target));
         if (!matchItem) return match;
-        const label = alias || `|${target.trim()}`;
-        return `[[${matchItem.relFolder}/${heading}${label}]]`;
+        const label = alias || `|${target.trim().normalize("NFC")}`;
+        return `[[${matchItem.relFolder}/index${heading}${label}]]`;
       },
     );
 

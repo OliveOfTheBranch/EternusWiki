@@ -14,11 +14,18 @@ function normKey(str) {
 }
 
 function formatTitle(folderName) {
-  return folderName
-    .normalize("NFC")
-    .replace(/[-_]+/g, " ")
-    .trim()
-    .replace(/(^|\s)(\p{L})/gu, (_, sep, ch) => `${sep}${ch.toUpperCase()}`);
+  const clean = folderName.normalize("NFC").replace(/[-_]+/g, " ").trim();
+  if (!clean) return clean;
+
+  // Preserve the folder name's own casing; only capitalize words that start lowercase
+  return clean
+    .split(/(\s+)/)
+    .map((part) => {
+      if (/^\s+$/.test(part)) return part;
+      const [first, ...rest] = [...part];
+      return first.toLocaleUpperCase() + rest.join("");
+    })
+    .join("");
 }
 
 function yamlValue(value) {

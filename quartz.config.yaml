@@ -44,8 +44,8 @@ plugins:
   - source: "@quartz-themes/core"
     enabled: true
     options:
-      theme: "anuppuccin"
-      mode: "both"
+      theme: anuppuccin
+      mode: both
   - source: "@quartz-community/created-modified-date"
     enabled: true
     options:
@@ -155,6 +155,8 @@ plugins:
     enabled: true
   - source: "@quartz-community/folder-page"
     enabled: true
+    options:
+      showFolderCount: false
   - source: "@quartz-community/tag-page"
     enabled: false
   - source: "@quartz-community/explorer"
@@ -277,6 +279,12 @@ plugins:
       darkMode: auto
       exportPadding: 20
     order: 50
+  - source: "@quartz-community/folder-page"
+    enabled: true
+    options:
+      showFolderCount: true
+      showSubfolders: true
+    order: 50
 layout:
   groups:
     toolbar:
@@ -293,8 +301,6 @@ layout:
     folder:
       exclude:
         - reader-mode
-      positions:
-        right: []
     tag:
       exclude:
         - reader-mode

@@ -56,10 +56,50 @@ function normalizeFrontmatter(fm) {
 }
 
 function readTitle(fm, fallback) {
-  const match = fm.match(/^title:\s*(.*)$/m);
+  const match = fm.match(/^title:\s*(.*)$/im);
   if (!match) return { found: false, value: fallback };
   const cleaned = match[1].trim().replace(/^["']|["']$/g, "");
   return { found: true, value: cleaned || fallback };
+}
+
+function mergeAliases(fm, aliasCandidates) {
+  const missing = aliasCandidates.filter(
+    (a) =>
+      !new RegExp(`^\\s*-\\s*["']?${escapeRegex(a)}["']?\\s*$`, "mi").test(
+        fm,
+      ) &&
+      !new RegExp(`^aliases?:\\s*["']?${escapeRegex(a)}["']?\\s*$`, "mi").test(
+        fm,
+      ),
+  );
+
+  if (missing.length === 0) return fm;
+
+  const addedLines = missing.map((a) => `  - ${JSON.stringify(a)}`).join("\n");
+  const inlineArrayRe = /^(aliases?:)[ \t]*\[(.*)\][ \t]*$/im;
+  const scalarRe = /^(aliases?:)[ \t]+([^\r\n#]+?)[ \t]*$/im;
+  const blockKeyRe = /^(aliases?:)[ \t]*(?:#.*)?$/im;
+
+  if (inlineArrayRe.test(fm)) {
+    return fm.replace(inlineArrayRe, (_, key, inner) => {
+      const existing = inner.trim();
+      const formatted = missing.map((a) => JSON.stringify(a)).join(", ");
+      return `${key} [${existing ? `${existing}, ${formatted}` : formatted}]`;
+    });
+  }
+
+  if (scalarRe.test(fm)) {
+    return fm.replace(scalarRe, (_, key, singleVal) => {
+      const cleaned = singleVal.trim().replace(/^["']|["']$/g, "");
+      return `${key}\n  - ${JSON.stringify(cleaned)}\n${addedLines}`;
+    });
+  }
+
+  if (blockKeyRe.test(fm)) {
+    return fm.replace(blockKeyRe, (line) => `${line}\n${addedLines}`);
+  }
+
+  return `${fm}\naliases:\n${addedLines}`;
 }
 
 function ensureFrontmatter(raw, folderName, relFolder) {
@@ -87,9 +127,9 @@ function ensureFrontmatter(raw, folderName, relFolder) {
 
   if (!titleInfo.found) {
     fm = `title: ${JSON.stringify(displayTitle)}\n${fm}`;
-  } else if (/^title:\s*["']?["']?\s*$/m.test(fm)) {
+  } else if (/^title:\s*["']?["']?\s*$/im.test(fm)) {
     fm = fm.replace(
-      /^title:\s*["']?["']?\s*$/m,
+      /^title:\s*["']?["']?\s*$/im,
       `title: ${JSON.stringify(displayTitle)}`,
     );
   }
@@ -98,30 +138,7 @@ function ensureFrontmatter(raw, folderName, relFolder) {
     aliasCandidates.push(displayTitle);
   }
 
-  const missingAliases = aliasCandidates.filter(
-    (a) =>
-      !new RegExp(`^\\s*-\\s*["']?${escapeRegex(a)}["']?\\s*$`, "mi").test(fm),
-  );
-
-  if (missingAliases.length > 0) {
-    const added = missingAliases
-      .map((a) => `  - ${JSON.stringify(a)}`)
-      .join("\n");
-    if (/^aliases:\s*$/m.test(fm)) {
-      fm = fm.replace(/^aliases:\s*$/m, `aliases:\n${added}`);
-    } else if (/^aliases:\s*\[(.*)\]\s*$/m.test(fm)) {
-      fm = fm.replace(/^aliases:\s*\[(.*)\]\s*$/m, (_, inner) => {
-        const existing = inner.trim();
-        const formatted = missingAliases
-          .map((a) => JSON.stringify(a))
-          .join(", ");
-        const joined = existing ? `${existing}, ${formatted}` : formatted;
-        return `aliases: [${joined}]`;
-      });
-    } else {
-      fm += `\naliases:\n${added}`;
-    }
-  }
+  fm = mergeAliases(fm, aliasCandidates);
 
   return {
     content: `---\n${fm}\n---\n${rest}`,

@@ -1,7 +1,6 @@
 ---
 publish: true
 cssclasses: ""
-title: Ethrys
 ---
 ###### Continent
 Ethrys is the western continent of [[Eternus]]. While not being as large as [[Alfheim]], it makes up for this by being entirely material. Ethrys is exclusively comprised of countries with independent governing bodies (as opposed to the autonomous city-states of the [[Impious Alliance]]). These countries are:

@@ -20,8 +20,39 @@ function formatTitle(folderName) {
     .replace(/\b\p{L}/gu, (ch) => ch.toUpperCase());
 }
 
-function yamlString(value) {
-  return JSON.stringify(value);
+function yamlValue(value) {
+  if (Array.isArray(value)) {
+    if (value.length === 0) return "[]";
+    return `\n${value.map((item) => `  - ${yamlValue(item)}`).join("\n")}`;
+  }
+  if (value && typeof value === "object") {
+    return JSON.stringify(value);
+  }
+  if (
+    typeof value === "boolean" ||
+    typeof value === "number" ||
+    value === null
+  ) {
+    return String(value);
+  }
+  return JSON.stringify(String(value));
+}
+
+function normalizeFrontmatter(fm) {
+  const trimmed = fm.trim();
+  if (!trimmed.startsWith("{")) return fm;
+
+  try {
+    const parsed = JSON.parse(trimmed);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return fm;
+    }
+    return Object.entries(parsed)
+      .map(([key, val]) => `${key}: ${yamlValue(val)}`)
+      .join("\n");
+  } catch {
+    return fm;
+  }
 }
 
 function readTitle(fm, fallback) {
@@ -41,25 +72,25 @@ function ensureFrontmatter(raw, folderName, relFolder) {
       aliasCandidates.push(defaultTitle);
     }
     const aliasLines = aliasCandidates
-      .map((a) => `  - ${yamlString(a)}`)
+      .map((a) => `  - ${JSON.stringify(a)}`)
       .join("\n");
     return {
-      content: `---\ntitle: ${yamlString(defaultTitle)}\naliases:\n${aliasLines}\n---\n${raw}`,
+      content: `---\ntitle: ${JSON.stringify(defaultTitle)}\naliases:\n${aliasLines}\n---\n${raw}`,
       displayTitle: defaultTitle,
     };
   }
 
-  let fm = fmMatch[1];
+  let fm = normalizeFrontmatter(fmMatch[1]);
   const rest = raw.slice(fmMatch[0].length);
   const titleInfo = readTitle(fm, defaultTitle);
   const displayTitle = titleInfo.value;
 
   if (!titleInfo.found) {
-    fm = `title: ${yamlString(displayTitle)}\n${fm}`;
+    fm = `title: ${JSON.stringify(displayTitle)}\n${fm}`;
   } else if (/^title:\s*["']?["']?\s*$/m.test(fm)) {
     fm = fm.replace(
       /^title:\s*["']?["']?\s*$/m,
-      `title: ${yamlString(displayTitle)}`,
+      `title: ${JSON.stringify(displayTitle)}`,
     );
   }
 
@@ -73,13 +104,17 @@ function ensureFrontmatter(raw, folderName, relFolder) {
   );
 
   if (missingAliases.length > 0) {
-    const added = missingAliases.map((a) => `  - ${yamlString(a)}`).join("\n");
+    const added = missingAliases
+      .map((a) => `  - ${JSON.stringify(a)}`)
+      .join("\n");
     if (/^aliases:\s*$/m.test(fm)) {
       fm = fm.replace(/^aliases:\s*$/m, `aliases:\n${added}`);
     } else if (/^aliases:\s*\[(.*)\]\s*$/m.test(fm)) {
       fm = fm.replace(/^aliases:\s*\[(.*)\]\s*$/m, (_, inner) => {
         const existing = inner.trim();
-        const formatted = missingAliases.map((a) => yamlString(a)).join(", ");
+        const formatted = missingAliases
+          .map((a) => JSON.stringify(a))
+          .join(", ");
         const joined = existing ? `${existing}, ${formatted}` : formatted;
         return `aliases: [${joined}]`;
       });

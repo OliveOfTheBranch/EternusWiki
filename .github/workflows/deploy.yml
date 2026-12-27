@@ -46,6 +46,8 @@ jobs:
         run: node scripts/prepare-content.mjs
       - name: Build Quartz
         run: npx quartz build
+      - name: Fix folder graph index
+        run: node scripts/fix-graph-index.mjs
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

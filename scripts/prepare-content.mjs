@@ -9,10 +9,6 @@ function toPosix(p) {
   return p.split(path.sep).join("/");
 }
 
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 function formatTitle(folderName) {
   return folderName
     .replace(/[-_]+/g, " ")
@@ -62,60 +58,13 @@ function readTitle(fm, fallback) {
   return { found: true, value: cleaned || fallback };
 }
 
-function mergeAliases(fm, aliasCandidates) {
-  const missing = aliasCandidates.filter(
-    (a) =>
-      !new RegExp(`^\\s*-\\s*["']?${escapeRegex(a)}["']?\\s*$`, "mi").test(
-        fm,
-      ) &&
-      !new RegExp(`^aliases?:\\s*["']?${escapeRegex(a)}["']?\\s*$`, "mi").test(
-        fm,
-      ),
-  );
-
-  if (missing.length === 0) return fm;
-
-  const addedLines = missing.map((a) => `  - ${JSON.stringify(a)}`).join("\n");
-  const inlineArrayRe = /^(aliases?:)[ \t]*\[(.*)\][ \t]*$/im;
-  const scalarRe = /^(aliases?:)[ \t]+([^\r\n#]+?)[ \t]*$/im;
-  const blockKeyRe = /^(aliases?:)[ \t]*(?:#.*)?$/im;
-
-  if (inlineArrayRe.test(fm)) {
-    return fm.replace(inlineArrayRe, (_, key, inner) => {
-      const existing = inner.trim();
-      const formatted = missing.map((a) => JSON.stringify(a)).join(", ");
-      return `${key} [${existing ? `${existing}, ${formatted}` : formatted}]`;
-    });
-  }
-
-  if (scalarRe.test(fm)) {
-    return fm.replace(scalarRe, (_, key, singleVal) => {
-      const cleaned = singleVal.trim().replace(/^["']|["']$/g, "");
-      return `${key}\n  - ${JSON.stringify(cleaned)}\n${addedLines}`;
-    });
-  }
-
-  if (blockKeyRe.test(fm)) {
-    return fm.replace(blockKeyRe, (line) => `${line}\n${addedLines}`);
-  }
-
-  return `${fm}\naliases:\n${addedLines}`;
-}
-
-function ensureFrontmatter(raw, folderName, relFolder) {
+function ensureFrontmatter(raw, folderName) {
   const defaultTitle = formatTitle(folderName);
-  const aliasCandidates = [folderName, `${relFolder}/${folderName}`];
   const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---(\r?\n|$)/);
 
   if (!fmMatch) {
-    if (defaultTitle.toLowerCase() !== folderName.toLowerCase()) {
-      aliasCandidates.push(defaultTitle);
-    }
-    const aliasLines = aliasCandidates
-      .map((a) => `  - ${JSON.stringify(a)}`)
-      .join("\n");
     return {
-      content: `---\ntitle: ${JSON.stringify(defaultTitle)}\naliases:\n${aliasLines}\n---\n${raw}`,
+      content: `---\ntitle: ${JSON.stringify(defaultTitle)}\n---\n${raw}`,
       displayTitle: defaultTitle,
     };
   }
@@ -134,12 +83,6 @@ function ensureFrontmatter(raw, folderName, relFolder) {
     );
   }
 
-  if (displayTitle.toLowerCase() !== folderName.toLowerCase()) {
-    aliasCandidates.push(displayTitle);
-  }
-
-  fm = mergeAliases(fm, aliasCandidates);
-
   return {
     content: `---\n${fm}\n---\n${rest}`,
     displayTitle,
@@ -156,11 +99,7 @@ function convertFolderNotes(dir) {
     if (fs.existsSync(folderNote) && !fs.existsSync(indexNote)) {
       const relFolder = toPosix(path.relative(CONTENT_DIR, sub));
       const raw = fs.readFileSync(folderNote, "utf8");
-      const { content, displayTitle } = ensureFrontmatter(
-        raw,
-        entry.name,
-        relFolder,
-      );
+      const { content, displayTitle } = ensureFrontmatter(raw, entry.name);
 
       fs.writeFileSync(indexNote, content, "utf8");
       fs.unlinkSync(folderNote);

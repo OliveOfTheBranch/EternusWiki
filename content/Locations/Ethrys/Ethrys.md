@@ -1,5 +1,7 @@
 ---
-{"publish":true,"cssclasses":""}
+publish: true
+cssclasses: ""
+title: Ethrys
 ---
 
 ###### Continent

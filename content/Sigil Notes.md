@@ -90,12 +90,12 @@ NPCs
 	- Mellisan
 - 
 ## TO DO
-- Markos scene
 - Kruthix scene (talking about how to remove the godeater?)
 - Isolde scene (could just be a servant she talks to)
 	- From the Shadowfell, how/why did she get to Sigil?
 	- Bound to Tasha, serving her after Prismeer collapsed
 - Moving Sigil to align with Mechanus (closer to Masquerade)
+	- Sigil pickup
 ## GODEATER CONVOS
 V: What are you?
 
@@ -112,4 +112,5 @@ G: I don't know, truly. I've been here for a very long time, I think. Everything
 V: I suppose it's a little different this time. Usually you'd knock, but Tasha brought you here this time.
 
 G: Well, I brought me here. But, yes, I suppose Tasha brought it here originally.
-
+## Getting Porta
+There is a popular, well-renowned arcanist in the inner ring. She has links to the Court of Pain (which aren't well known) as she was bound to Tasha as Zybilna.

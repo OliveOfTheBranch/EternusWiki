@@ -1,14 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const publicDir = "public";
 const contentDir = "content";
-const indexPath = path.join(publicDir, "static", "contentIndex.json");
+const indexPath = path.join("public", "static", "contentIndex.json");
 const index = JSON.parse(fs.readFileSync(indexPath, "utf8"));
 
 const toSlugPart = (s) => s.trim().toLowerCase().replace(/\s+/g, "-");
 
-// 1. Collect every real folder-note slug from content/ (e.g. "locations/ethrys/sara-dominion")
+// 1. Find every folder that has a real index.md or <folder>.md note
 const backedFolders = new Set();
 const walkContent = (dir, relParts = []) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -30,31 +29,20 @@ const walkContent = (dir, relParts = []) => {
 };
 walkContent(contentDir);
 
-// 2. Remove synthetic folder HTML pages (like public/groups/index.html) that lack a backing note
-const walkPublic = (dir, relParts = []) => {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const nextParts = [...relParts, entry.name];
-    const full = path.join(dir, entry.name);
-    walkPublic(full, nextParts);
-
-    const folderSlug = nextParts.join("/").toLowerCase();
-    if (folderSlug === "static" || folderSlug.startsWith("tags")) continue;
-
-    const indexHtml = path.join(full, "index.html");
-    if (fs.existsSync(indexHtml) && !backedFolders.has(folderSlug)) {
-      fs.rmSync(indexHtml);
-      // Remove directory only if it is now completely empty
-      if (fs.readdirSync(full).length === 0) {
-        fs.rmdirSync(full);
-      }
-      delete index[`${folderSlug}/index`];
-    }
+// 2. Remove unbacked folder entries from contentIndex.json ONLY (leave HTML pages intact)
+const hiddenFolderSlugs = new Set();
+for (const key of Object.keys(index)) {
+  if (!key.endsWith("/index")) continue;
+  const folderSlug = key.slice(0, -"/index".length).toLowerCase();
+  if (!backedFolders.has(folderSlug)) {
+    delete index[key];
+    hiddenFolderSlugs.add(folderSlug);
+    hiddenFolderSlugs.add(`${folderSlug}/`);
+    hiddenFolderSlugs.add(key);
   }
-};
-walkPublic(publicDir);
+}
 
-// 3. Rewrite bare folder-note link stems (e.g. "sara-dominion" -> "locations/ethrys/sara-dominion/")
+// 3. Rewrite bare backed folder-note stems and drop links to hidden unbacked folders
 const folderAliasMap = new Map();
 for (const folderSlug of backedFolders) {
   const leaf = folderSlug.split("/").pop();
@@ -65,14 +53,13 @@ for (const folderSlug of backedFolders) {
 
 for (const entry of Object.values(index)) {
   if (!Array.isArray(entry?.links)) continue;
-  entry.links = [
-    ...new Set(
-      entry.links.map((target) => {
-        const clean = target.replace(/\/+$/, "");
-        return folderAliasMap.get(clean) ?? target;
-      }),
-    ),
-  ];
+  const nextLinks = entry.links
+    .filter((target) => !hiddenFolderSlugs.has(target.toLowerCase()))
+    .map((target) => {
+      const clean = target.replace(/\/+$/, "");
+      return folderAliasMap.get(clean) ?? target;
+    });
+  entry.links = [...new Set(nextLinks)];
 }
 
 fs.writeFileSync(indexPath, JSON.stringify(index));

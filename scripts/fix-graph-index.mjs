@@ -3,22 +3,42 @@ import fs from "node:fs";
 const indexPath = "public/static/contentIndex.json";
 const index = JSON.parse(fs.readFileSync(indexPath, "utf8"));
 
+// Map each folder note's bare filename stem (e.g. "sara-dominion")
+// to its Quartz SimpleSlug ("locations/ethrys/sara-dominion/")
+const folderAliasMap = new Map();
+
 for (const [key, entry] of Object.entries(index)) {
-  if (!entry || typeof entry !== "object") continue;
+  if (!key.endsWith("/index")) continue;
 
-  // Keep Quartz's native key format; only fix missing/path-like titles
-  const cleanNoSlash = key.replace(/\/+$/, "");
-  if (!entry.title || entry.title === key || entry.title === cleanNoSlash) {
-    const lastSegment = cleanNoSlash.split("/").pop() || "Home";
-    entry.title = lastSegment
-      .split("-")
-      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
-      .join(" ");
+  const folderSimpleSlug = key.slice(0, -"index".length); // keeps trailing "/"
+  const folderName = folderSimpleSlug.slice(0, -1).split("/").pop();
+  if (folderName) {
+    folderAliasMap.set(folderName, folderSimpleSlug);
   }
 
-  if (Array.isArray(entry.links)) {
-    entry.links = [...new Set(entry.links)];
+  // Also map from filePath stem (e.g. "Sara Dominion.md" -> "sara-dominion")
+  if (entry?.filePath) {
+    const stem = entry.filePath
+      .split("/")
+      .pop()
+      .replace(/\.md$/i, "")
+      .trim()
+      .toLowerCase()
+      .replace(/\s+/g, "-");
+    if (stem) {
+      folderAliasMap.set(stem, folderSimpleSlug);
+    }
   }
+}
+
+// Rewrite ONLY matching bare folder-note strings inside existing links arrays
+for (const entry of Object.values(index)) {
+  if (!Array.isArray(entry?.links)) continue;
+  const updated = entry.links.map((target) => {
+    const clean = target.replace(/\/+$/, "");
+    return folderAliasMap.get(clean) ?? target;
+  });
+  entry.links = [...new Set(updated)];
 }
 
 fs.writeFileSync(indexPath, JSON.stringify(index));

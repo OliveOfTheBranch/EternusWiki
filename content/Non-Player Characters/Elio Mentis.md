@@ -7,4 +7,4 @@ Elio Mentis was a half-Elf from the [[Sara Dominion]]. As the son of [[Adonis Me
 
 Elio told the future using the patterns of sunlight that would dance across the floor.
 
-He left a shard of a [[Creatures/Sun Drakes\|Sun Drake]]'s tooth that glimmers with sunlight as an artefact, still kept within his house in [[Regulus]].
+He left a shard of a [[Sun Drakes\|Sun Drake]]'s tooth that glimmers with sunlight as an artefact, still kept within his house in [[Regulus]].

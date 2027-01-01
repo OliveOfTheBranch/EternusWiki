@@ -1,40 +1,24 @@
 import fs from "node:fs";
 
 const indexPath = "public/static/contentIndex.json";
-const raw = JSON.parse(fs.readFileSync(indexPath, "utf8"));
+const index = JSON.parse(fs.readFileSync(indexPath, "utf8"));
 
-const normalizeSlug = (slug) => {
-  if (!slug || slug === "/" || slug === "index") return "index";
-  return slug.replace(/\/index$/, "").replace(/^\/+|\/+$/g, "");
-};
+for (const [key, entry] of Object.entries(index)) {
+  if (!entry || typeof entry !== "object") continue;
 
-const fixed = {};
+  // Keep Quartz's native key format; only fix missing/path-like titles
+  const cleanNoSlash = key.replace(/\/+$/, "");
+  if (!entry.title || entry.title === key || entry.title === cleanNoSlash) {
+    const lastSegment = cleanNoSlash.split("/").pop() || "Home";
+    entry.title = lastSegment
+      .split("-")
+      .map((w) => (w ? w[0].toUpperCase() + w.slice(1) : w))
+      .join(" ");
+  }
 
-for (const [key, entry] of Object.entries(raw)) {
-  const cleanKey = normalizeSlug(key);
-  const cleanLinks = Array.isArray(entry.links)
-    ? [...new Set(entry.links.map(normalizeSlug))]
-    : [];
-
-  if (!fixed[cleanKey]) {
-    fixed[cleanKey] = {
-      ...entry,
-      slug: cleanKey,
-      links: cleanLinks,
-    };
-  } else {
-    // Merge into one node instead of creating duplicate entries
-    fixed[cleanKey] = {
-      ...fixed[cleanKey],
-      ...entry,
-      title:
-        entry.title && entry.title !== cleanKey
-          ? entry.title
-          : fixed[cleanKey].title,
-      slug: cleanKey,
-      links: [...new Set([...fixed[cleanKey].links, ...cleanLinks])],
-    };
+  if (Array.isArray(entry.links)) {
+    entry.links = [...new Set(entry.links)];
   }
 }
 
-fs.writeFileSync(indexPath, JSON.stringify(fixed));
+fs.writeFileSync(indexPath, JSON.stringify(index));

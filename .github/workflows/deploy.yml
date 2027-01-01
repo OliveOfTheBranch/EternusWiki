@@ -44,6 +44,8 @@ jobs:
         run: npx quartz plugin install
       - name: Prepare folder notes
         run: node scripts/prepare-content.mjs
+      - name: Patch graph plugin folder slugs
+        run: node scripts/patch-graph-plugin.mjs
       - name: Build Quartz
         run: npx quartz build
       - name: Fix graph index

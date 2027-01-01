@@ -3,6 +3,30 @@ import fs from "node:fs";
 const indexPath = "public/static/contentIndex.json";
 const index = JSON.parse(fs.readFileSync(indexPath, "utf8"));
 
+const hasRealFolderNote = (key, entry) => {
+  if (!key.endsWith("/index")) return true;
+  const fp = String(entry?.filePath || "").replace(/\\/g, "/");
+  if (!fp.toLowerCase().endsWith(".md")) return false;
+
+  const folderSlug = key.slice(0, -"/index".length).toLowerCase();
+  const folderLeaf = folderSlug.split("/").pop();
+  const stem = fp
+    .split("/")
+    .pop()
+    .replace(/\.md$/i, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "-");
+
+  return stem === "index" || stem === folderLeaf;
+};
+
+for (const [key, entry] of Object.entries(index)) {
+  if (!hasRealFolderNote(key, entry)) {
+    delete index[key];
+  }
+}
+
 // Map each folder note's bare filename stem (e.g. "sara-dominion")
 // to its Quartz SimpleSlug ("locations/ethrys/sara-dominion/")
 const folderAliasMap = new Map();

@@ -1,47 +1,20 @@
 import fs from "node:fs";
-import path from "node:path";
 
-const folderPluginFiles = [
-  "node_modules/@quartz-community/folder-page/dist/index.js",
-  "node_modules/@quartz-community/folder-page/dist/pageType.js",
+const files = [
+  "node_modules/@quartz-community/graph/dist/components/index.js",
+  "node_modules/@quartz-community/graph/dist/index.js",
 ];
 
-const helperCode = `
-const __hasBackingNote = (slug, content) => {
-  const folder = slug.replace(/\\/index$/, "").replace(/^\\/+|\\/+$/g, "");
-  if (!folder) return true;
-  const folderLeaf = folder.split("/").pop().toLowerCase();
-  return content.some(([, vfile]) => {
-    const fp = String(vfile?.data?.filePath || "").replace(/\\\\/g, "/");
-    if (!fp) return false;
-    const dir = fp.includes("/") ? fp.slice(0, fp.lastIndexOf("/")) : "";
-    const stem = fp.split("/").pop().replace(/\\.md$/i, "");
-    const normDir = dir.toLowerCase().replace(/\\s+/g, "-");
-    const normStem = stem.toLowerCase().replace(/\\s+/g, "-");
-    return normDir === folder.toLowerCase() && (normStem === "index" || normStem === folderLeaf);
-  });
-};
-`;
+const target = "for(var Ju in Ku)eu.set(Fu(Ju),Ku[Ju])";
+const replacement =
+  'for(var Ju in Ku)eu.set(Fu(Ju),Ku[Ju]);!eu.has(m)&&eu.has(m+"/")&&(m+="/")';
 
-for (const file of folderPluginFiles) {
+for (const file of files) {
   if (!fs.existsSync(file)) continue;
-  let src = fs.readFileSync(file, "utf8");
-  if (src.includes("__hasBackingNote")) continue;
-
-  // Wrap any generate({ content, ... }) return array with __hasBackingNote
-  const genPattern =
-    /(generate\s*\(\s*\{\s*content[^}]*\}\s*\)\s*\{)([\s\S]*?)(\n\s*\})/;
-  if (genPattern.test(src)) {
-    src =
-      helperCode +
-      src.replace(genPattern, (_, head, body, tail) => {
-        const wrappedBody = body.replace(
-          /return\s+([^;]+);/g,
-          "return ($1).filter((p) => !p?.slug || __hasBackingNote(p.slug, content));",
-        );
-        return `${head}${wrappedBody}${tail}`;
-      });
-    fs.writeFileSync(file, src);
-    console.log(`Patched folder-page plugin: ${path.basename(file)}`);
+  const src = fs.readFileSync(file, "utf8");
+  if (src.includes(replacement)) continue;
+  if (!src.includes(target)) {
+    throw new Error(`Expected snippet not found in ${file}`);
   }
+  fs.writeFileSync(file, src.replaceAll(target, replacement));
 }
